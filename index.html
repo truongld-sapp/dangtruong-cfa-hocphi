@@ -12,23 +12,23 @@
 /* Layout: thanh công cụ trên cùng, bên trái nhập liệu theo 3 bước, bên phải là phiếu báo giá cập nhật trực tiếp (dính khi cuộn). Tab thứ hai là lịch khai giảng. */
 :root{
   --bg:#f2f4f7; --surface:#ffffff; --surface2:#f6f8fa; --ink:#14202e; --muted:#566475; --line:#dce1e8;
-  --accent:#0a6e68; --accent-ink:#ffffff; --accent-soft:#dff1ef;
-  --good:#1c7a3e; --good-soft:#e1f3e6; --warn:#8a5200; --warn-soft:#fdf0d6; --bad:#b3261e; --bad-soft:#fbe3e1;
+  --accent:#1f1f1f; --accent-ink:#ffffff; --accent-soft:#FFF3D6;
+  --good:#9A5B00; --good-soft:#FFF8E6; --warn:#8a5200; --warn-soft:#fdf0d6; --bad:#b3261e; --bad-soft:#fbe3e1;
   --font-body:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0f161d; --surface:#17212b; --surface2:#1c2833; --ink:#e6ebf0; --muted:#9aa7b5; --line:#2a3744;
-    --accent:#4cc3b9; --accent-ink:#06201e; --accent-soft:#123a38;
-    --good:#6fd08c; --good-soft:#15301e; --warn:#f0b659; --warn-soft:#3a2c10; --bad:#ff8a80; --bad-soft:#3d1816;
+    --accent:#F5A623; --accent-ink:#1f1f1f; --accent-soft:#3a2c10;
+    --good:#F5C25A; --good-soft:#33270c; --warn:#f0b659; --warn-soft:#3a2c10; --bad:#ff8a80; --bad-soft:#3d1816;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0f161d; --surface:#17212b; --surface2:#1c2833; --ink:#e6ebf0; --muted:#9aa7b5; --line:#2a3744;
-  --accent:#4cc3b9; --accent-ink:#06201e; --accent-soft:#123a38;
-  --good:#6fd08c; --good-soft:#15301e; --warn:#f0b659; --warn-soft:#3a2c10; --bad:#ff8a80; --bad-soft:#3d1816;
+  --accent:#F5A623; --accent-ink:#1f1f1f; --accent-soft:#3a2c10;
+  --good:#F5C25A; --good-soft:#33270c; --warn:#f0b659; --warn-soft:#3a2c10; --bad:#ff8a80; --bad-soft:#3d1816;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -176,7 +176,7 @@ details.flags>.checks,details.tipsbox>.tips{padding:0 12px 12px}
 .quote.student .internal{display:none}
 @page{margin:12mm}
 @media print{
-  :root:root:root{--bg:#fff;--surface:#fff;--surface2:#f6f8fa;--ink:#14202e;--muted:#566475;--line:#dce1e8;--accent:#0a6e68;--accent-ink:#fff;--accent-soft:#dff1ef;--good:#1c7a3e;--good-soft:#e1f3e6;--warn:#8a5200;--warn-soft:#fdf0d6;--bad:#b3261e;--bad-soft:#fbe3e1;color-scheme:light}
+  :root:root:root{--bg:#fff;--surface:#fff;--surface2:#f6f8fa;--ink:#14202e;--muted:#566475;--line:#dce1e8;--accent:#1f1f1f;--accent-ink:#fff;--accent-soft:#FFF3D6;--good:#9A5B00;--good-soft:#FFF8E6;--warn:#8a5200;--warn-soft:#fdf0d6;--bad:#b3261e;--bad-soft:#fbe3e1;color-scheme:light}
   body{padding:0;background:#fff}
   .top,.tabs,#p-sched,.col-left,.mbar,.qtools,.internal,.modal{display:none!important}
   .cols{display:block}
@@ -223,7 +223,7 @@ details.flags>.checks,details.tipsbox>.tips{padding:0 12px 12px}
 .export .cmp .pr b{font-size:20px}
 /* image export */
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.forcelight{--bg:#fff;--surface:#fff;--surface2:#f6f8fa;--ink:#14202e;--muted:#566475;--line:#dce1e8;--accent:#0a6e68;--accent-ink:#fff;--accent-soft:#dff1ef;--good:#1c7a3e;--good-soft:#e1f3e6;--warn:#8a5200;--warn-soft:#fdf0d6;--bad:#b3261e;--bad-soft:#fbe3e1;color-scheme:light;background:#fff;color:#14202e}
+.forcelight{--bg:#fff;--surface:#fff;--surface2:#f6f8fa;--ink:#14202e;--muted:#566475;--line:#dce1e8;--accent:#1f1f1f;--accent-ink:#fff;--accent-soft:#FFF3D6;--good:#9A5B00;--good-soft:#FFF8E6;--warn:#8a5200;--warn-soft:#fdf0d6;--bad:#b3261e;--bad-soft:#fbe3e1;color-scheme:light;background:#fff;color:#14202e}
 .export{position:fixed;left:0;top:0;width:720px;z-index:-1;pointer-events:none;font-family:var(--font-body);font-size:14px;line-height:1.5}
 .export .quote{border:0;border-radius:0}
 .export .num,.export .qhead b,.export .save{font-variant-numeric:normal!important;letter-spacing:normal!important}
@@ -238,6 +238,20 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .mbar .v{font-size:20px;font-weight:700}
 @media (min-width:960px){.mbar{display:none}body{padding-block:0 32px}}
 @media (prefers-reduced-motion:no-preference){.btn,.seg span{transition:background .12s,border-color .12s}}
+/* ===== Màu thương hiệu: vàng và đen ===== */
+.step h2 .n{background:#F5A623;color:#1f1f1f}
+.tab[aria-selected="true"]{border-bottom-color:#F5A623}
+.btn.primary{background:#F5A623;border-color:#F5A623;color:#1f1f1f}
+.qhead{border-bottom:4px solid #F5A623}
+.cmp .hd{border-bottom:3px solid #F5A623}
+.cmp .hd small{color:#F5C25A;opacity:1}
+.pkg{border-color:#F5A623}
+.pkg .lbl{background:#F5A623;color:#1f1f1f}
+.pkg li{border-bottom-color:#F5A623}
+.pkg li i{background:#1f1f1f;color:#F5A623}
+.cmp li i{background:#1f1f1f;color:#F5A623}
+.cmp .ds b,.cmp .pr em,.ln.disc .v{color:#8A5200}
+.total .big{color:#1f1f1f}
 </style>
 </head>
 <body>
