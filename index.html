@@ -291,6 +291,11 @@ body.intro .quote{animation-delay:.12s}
 .gift small{display:block;font-size:11px;line-height:1.3;color:var(--muted);margin-top:1px}
 .gift.solo{margin:0;padding:10px 14px}.gift.solo img{width:64px}.gift.solo b{font-size:14px}.gift.solo small{font-size:12px}
 .export .gift b{font-size:14px}.export .gift small{font-size:12px}.export .gift img{width:66px}
+.basebox{border:1px solid var(--line);border-radius:10px;padding:8px 12px 6px;margin-top:12px}
+.basebox .bh{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:2px 0 6px}
+.basebox .br{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px dashed var(--line);font-size:14px}
+.basebox .br b{font-weight:700;white-space:nowrap}.basebox .br.tot{font-weight:700}
+.export .basebox .br{font-size:15px}
 </style>
 </head>
 <body>
@@ -718,6 +723,15 @@ var GIFT_IMG='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQ
 function giftHTML(solo){
   return '<div class="gift'+(solo?' solo':'')+'"><img src="'+GIFT_IMG+'" alt="Máy tính tài chính BA II Plus"><div><b>Tặng 1 máy tính tài chính</b><small>Số lượng có hạn</small></div></div>';
 }
+function lvLabel(l){return FORM_NAME[l.form]+(l.form==='F2F'&&REGION_NAME[l.region]?' '+REGION_NAME[l.region]:'');}
+function baseBox(){
+  var cls=getCls(); if(!cls) return '';
+  var keep=S.n; S.n=4-cls.level; var q=calc(); S.n=keep;
+  var tot=q.levels.reduce(function(a,l){return a+l.price;},0);
+  return '<div class="basebox"><div class="bh">Học phí gốc theo lớp đã chọn</div>'
+    +q.levels.map(function(l){return '<div class="br"><span>Level '+l.lv+' · '+esc(lvLabel(l))+'</span><b class="num">'+fmt(l.price)+'</b></div>';}).join('')
+    +(q.levels.length>1?'<div class="br tot"><span>Tổng học phí gốc ('+q.levels.length+' Level)</span><b class="num">'+fmt(tot)+'</b></div>':'')+'</div>';
+}
 function renderCmp(cd){
   var rows=cmpRows(cd), dk=cmpDisc(cd);
   return '<div class="cmp" style="--n:'+cd.length+'">'+cd.map(function(c){
@@ -747,11 +761,11 @@ function renderQuote(r){
     +'<dt>TVTS</dt><dd>'+esc(t[0])+' · '+esc(t[1])+'<br>'+esc(t[2])+'</dd>'
     +'<dt>Lớp đầu tiên</dt><dd><span class="mono">'+(r.cls?esc(r.cls.code):'')+'</span>'+(r.cls?' · khai giảng '+dmy(r.cls.kg):'')+'</dd>'+(r.cls&&SCHED[r.cls.code]?'<dt>Lịch học</dt><dd>'+SCHED[r.cls.code].map(esc).join('<br>')+'</dd>':'')+'</dl>';
   var cmpOn=S.cmp&&r.cls&&(4-r.cls.level)>=2;
-  if(cmpOn) h+=renderCmp(compareData());
+  if(cmpOn) h+=renderCmp(compareData())+baseBox();
   else{
   h+='<div class="lines">';
   r.levels.forEach(function(l){
-    h+='<div class="ln"><div class="t">CFA Level '+l.lv+'</div><div class="v num">'+fmt(l.price)+'</div></div>';
+    h+='<div class="ln"><div class="t">CFA Level '+l.lv+'<small>'+esc(lvLabel(l))+'</small></div><div class="v num">'+fmt(l.price)+'</div></div>';
   });
   h+='<div class="ln sub"><div class="t">Học phí gốc ('+r.levels.length+' Level)</div><div class="v num">'+fmt(r.base)+'</div></div>';
   r.lines.forEach(function(l){
@@ -798,13 +812,14 @@ function quoteText(r){
   var cmpT=S.cmp&&r.cls&&(4-r.cls.level)>=2;
   if(cmpT){
     var cd=compareData(), rw=cmpRows(cd);
+    if(S.cmp){ var __k=S.n; S.n=4-getCls().level; var __q=calc(); S.n=__k; L.push('','Học phí gốc:'); __q.levels.forEach(function(l){L.push('• Level '+l.lv+' ('+lvLabel(l)+'): '+fmt(l.price));}); }
     cd.forEach(function(c){ L.push('','GÓI '+c.n+' LEVEL ('+(c.n>1?'Level '+c.lo+'–'+c.hi:'Level '+c.lo)+'): '+fmt(c.final),'Học phí gốc '+fmt(c.base)+' – giảm '+fmt(c.saved)); Object.keys(c.ds).forEach(function(k){ L.push('Ưu đãi '+k+': −'+c.ds[k]); }); rw.forEach(function(x){ if(c.items[x]) L.push('✓ '+x); }); if(S.gift&&c.n===3) L.push('🎁 Tặng 1 máy tính tài chính (số lượng có hạn)'); });
     L.push('');
     if(r.valid) L.push('⏰ BÁO GIÁ CÓ HIỆU LỰC ĐẾN HẾT NGÀY '+dmy(r.valid)+'.');
     L.push('','Tư vấn viên: '+t[0]+' – '+t[1]+' – '+t[2],'Hotline '+BANK.hotline+' · '+BANK.web);
     return L.join('\n');
   }
-  r.levels.forEach(function(l){L.push('• CFA Level '+l.lv+': '+fmt(l.price));});
+  r.levels.forEach(function(l){L.push('• CFA Level '+l.lv+' ('+lvLabel(l)+'): '+fmt(l.price));});
   L.push('Học phí gốc: '+fmt(r.base));
   r.lines.forEach(function(l){ if(l.on) L.push('– '+l.t.replace('Ưu đãi ','Ưu đãi ')+': −'+fmt(l.v)); });
   if(r.capped) L.push('– Điều chỉnh về trần '+pc(CAP2)+': +'+fmt(r.raw-r.cap));
@@ -970,14 +985,21 @@ $('#showPkg').addEventListener('change',function(e){S.showPkg=e.target.checked;u
 $('#studentView').addEventListener('change',function(e){S.student=e.target.checked;update();});
 $('#quotePanel').addEventListener('toggle',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k'); if(k) S.open[k]=e.target.open;},true);
 var imgBlob=null,imgName='Bao-gia-CFA.png',imgUrl='';
-function closeImg(){ $('#imgModal').hidden=true; if(imgUrl){URL.revokeObjectURL(imgUrl);imgUrl='';} $('#imgPrev').removeAttribute('src'); }
+function closeImg(){ $('#imgModal').hidden=true; if(imgUrl){ if(imgUrl.indexOf('blob:')===0) URL.revokeObjectURL(imgUrl); imgUrl='';} $('#imgPrev').removeAttribute('src'); }
 function showImg(blob){
   imgBlob=blob; imgName='Bao-gia-CFA'+(S.name.trim()?'-'+S.name.trim().replace(/[^\wÀ-ỹ]+/g,'-'):'')+'.png';
-  if(imgUrl) URL.revokeObjectURL(imgUrl);
-  imgUrl=URL.createObjectURL(blob);
-  $('#imgPrev').src=imgUrl; $('#imgDl').href=imgUrl; $('#imgDl').setAttribute('download',imgName);
+  if(imgUrl&&imgUrl.indexOf('blob:')===0) URL.revokeObjectURL(imgUrl);
+  imgUrl='';
+  function put(u){ imgUrl=u; $('#imgPrev').src=u; $('#imgDl').href=u; $('#imgDl').setAttribute('download',imgName); }
   $('#imgShare').hidden=!(navigator.canShare&&navigator.share);
   $('#imgModal').hidden=false;
+  /* dùng data URL vì trình xem artifact có thể chặn ảnh blob: */
+  try{
+    var fr=new FileReader();
+    fr.onload=function(){ put(String(fr.result)); };
+    fr.onerror=function(){ put(URL.createObjectURL(blob)); };
+    fr.readAsDataURL(blob);
+  }catch(e){ put(URL.createObjectURL(blob)); }
 }
 $('#btnImg').addEventListener('click',function(){
   var msg=$('#copyMsg');
@@ -989,16 +1011,23 @@ $('#btnImg').addEventListener('click',function(){
   msg.textContent='Đang tạo ảnh...';
   function clean(){ if(host.parentNode) host.parentNode.removeChild(host); }
   (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){
-    var opt={scale:3,backgroundColor:'#ffffff',useCORS:true,logging:false,x:0,y:0,scrollX:0,scrollY:0};
+    var base={backgroundColor:'#ffffff',useCORS:true,logging:false,x:0,y:0,scrollX:0,scrollY:0};
     var imgs=[].slice.call(host.querySelectorAll('img'));
-    return Promise.all(imgs.map(function(im){return im.decode?im.decode().catch(function(){}):0;})).then(function(){return window.html2canvas(host,opt);}).catch(function(){
-      [].slice.call(host.querySelectorAll('.gift img')).forEach(function(im){im.parentNode.removeChild(im);});
-      return window.html2canvas(host,opt);
-    });
+    var tries=[
+      function(){return window.html2canvas(host,Object.assign({scale:3},base));},
+      function(){return window.html2canvas(host,Object.assign({scale:2},base));},
+      function(){[].slice.call(host.querySelectorAll('.gift img')).forEach(function(im){im.parentNode.removeChild(im);});return window.html2canvas(host,Object.assign({scale:2},base));},
+      function(){return window.html2canvas(host,Object.assign({scale:1.5,imageTimeout:0},base));}
+    ], lastErr=null;
+    function attempt(i){
+      if(i>=tries.length) return Promise.reject(lastErr||new Error('unknown'));
+      return Promise.resolve().then(tries[i]).then(function(c){ if(!c||!c.width||!c.height) throw new Error('canvas rỗng'); return c; }).catch(function(e){ lastErr=e; try{console.error('export try '+i,e);}catch(x){} return attempt(i+1); });
+    }
+    return Promise.all(imgs.map(function(im){return im.decode?im.decode().catch(function(){}):0;})).then(function(){return attempt(0);});
   }).then(function(canvas){
     clean(); msg.textContent='';
     canvas.toBlob(function(b){ if(b) showImg(b); else msg.textContent='Không tạo được ảnh. Hãy bật Chế độ gửi học viên rồi chụp màn hình.'; },'image/png');
-  }).catch(function(){ clean(); msg.textContent='Không tạo được ảnh. Hãy bật Chế độ gửi học viên rồi chụp màn hình.'; });
+  }).catch(function(e){ clean(); var d=''; try{d=' ['+String((e&&e.message)||e).slice(0,90)+']';}catch(x){} msg.textContent='Không tạo được ảnh'+d+'. Hãy bật Chế độ gửi học viên rồi chụp màn hình.'; });
 });
 $('#imgClose').addEventListener('click',closeImg);
 $('#imgModal').addEventListener('click',function(e){ if(e.target.id==='imgModal') closeImg(); });
